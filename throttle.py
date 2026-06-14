@@ -1,8 +1,29 @@
-#!/usr/bin/env python3
+#!/bin/bash
 # www.github.com/greenfan
 # www.russelldwyer.com
-# openwrt client network bandwidth throttle and connection timeout utility
+#uncomment BELOW LINES 4-10 on how to remove client blockers
+#iptables -D INPUT  -s 10.1.0.11/32 -m statistic --mode random --probability 0.98 -j DROP
+#iptables -D FORWARD -s 10.1.0.11/32 -m statistic --mode random --probability 0.98 -j DROP
+#iptables -D INPUT  -s 10.1.0.11/32 -m limit --limit 7/min --limit-burst 1 -j ACCEPT
+#iptables -D FORWARD -s 10.1.0.11/32 -m limit --limit 7/min --limit-burst 1 -j ACCEPT
+#iptables -D INPUT  -s 10.1.0.11/32 -j DROP
+#iptables -D FORWARD -s 10.1.0.11/32 -j DROP
 #
+#
+#replicate lines below  to implement 80kbps throttle limit for a client
+# Limit 10.1.0.11 to ~10 KB/s (80 kbit/s)
+#tc qdisc add dev br-lan root handle 1: htb default 12
+#tc class add dev br-lan parent 1: classid 1:1 htb rate 100mbit
+#tc class add dev br-lan parent 1:1 classid 1:11 htb rate 80kbit ceil 80kbit
+#tc filter add dev br-lan protocol ip parent 1: prio 1 u32 match ip src 10.1.0.11 flowid 1:11
+#
+#
+# throttler is an openwrt client network bandwidth throttle and connection timeout utility
+# variables and init below
+#
+# End of Header
+#
+
 import sys
 import subprocess
 
